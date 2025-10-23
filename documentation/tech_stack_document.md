@@ -1,90 +1,130 @@
 # Tech Stack Document
 
-This document explains the key technologies chosen for the **codeguide-starter** project. It’s written in everyday language so anyone—technical or not—can understand why each tool was picked and how it supports the application.
-
 ## 1. Frontend Technologies
-The frontend is everything the user sees and interacts with. For this project, we’ve used:
+
+**Purpose:** Deliver a fast, responsive, and accessible user interface for gym owners, staff, trainers, and members.
 
 - **Next.js (App Router)**
-  - A React framework that makes page routing, server-side rendering, and API routes very simple.
-  - Enhances user experience by pre-rendering pages on the server or at build time, leading to faster initial load.
-- **React 18**
-  - The underlying library for building user interfaces with reusable components.
-  - Provides a smooth, interactive experience thanks to its virtual DOM and modern hooks.
+  - Server-side rendering for fast initial loads and SEO.
+  - Built-in routing and API Routes simplify page and backend logic in one framework.
+- **React**
+  - Declarative UI library used by Next.js for building interactive components.
 - **TypeScript**
-  - A superset of JavaScript that adds types (labels for data).
-  - Helps catch errors early during development and makes the code easier to maintain.
-- **CSS (globals.css & theme.css)**
-  - **globals.css** applies base styles (fonts, colors, resets) across the entire app.
-  - **dashboard/theme.css** defines the look and feel specific to the dashboard area.
-  - This separation keeps styles organized and avoids accidental style conflicts.
+  - Adds type safety across components, reducing bugs and clarifying data structures (e.g., member profiles, class schedules).
+- **Tailwind CSS**
+  - Utility-first styling for rapid, consistent design without writing custom CSS from scratch.
+- **shadcn/ui**
+  - Ready-made, accessible React components (buttons, forms, tables, cards) that follow Tailwind’s design system.
+  - Speeds up building pages like class schedules, membership lists, and financial reports.
+- **next-themes**
+  - Manages light/dark mode toggling and theme persistence.
 
-By combining these tools, we have a clear structure (Next.js folders for pages and layouts), safer code (TypeScript), and flexible styling with vanilla CSS.
+**How It Enhances UX:**
+- Consistent look and feel across all pages.
+- Responsive design works seamlessly on desktop and mobile devices.
+- Dark mode support out of the box.
+- Fast page loads via server-side rendering and clever caching.
+
+---
 
 ## 2. Backend Technologies
-The backend handles data, user accounts, and the logic behind the scenes. Our choices here are:
+
+**Purpose:** Handle authentication, data storage, business logic, and API endpoints that power the application.
 
 - **Next.js API Routes**
-  - Allows us to write server-side code (`route.ts` files) alongside our frontend in the same project.
-  - Runs on Node.js, so we can handle requests like sign-up, sign-in, and data fetching in one place.
-- **Node.js Runtime**
-  - The JavaScript environment on the server that executes our API routes.
-- **bcrypt** (npm package)
-  - A library for hashing passwords securely before storing them.
-  - Ensures that even if someone got access to our data, raw passwords aren’t visible.
-- **(Optional) NextAuth.js or JWT**
-  - While this starter kit shows a custom authentication flow, it can easily integrate services like NextAuth.js for email-based login or JWT (JSON Web Tokens) for stateless sessions.
+  - Organizes backend logic in `/app/api` alongside frontend code.
+  - Endpoints for actions like class booking (`/api/classes/book`), payment creation, and check-in processing.
+- **Better Auth**
+  - Authentication library providing secure sign-up/sign-in flows.
+  - Serves as the foundation for Role-Based Access Control (RBAC) across five user roles (Super Admin, Owner, Staff, Trainer, Member).
+- **Drizzle ORM**
+  - Type-safe, code-first ORM for defining database schemas in TypeScript.
+  - Simplifies queries and migrations for entities like members, classes, subscriptions, and payments.
+- **PostgreSQL**
+  - Relational database well-suited for structured data and complex queries (reports, aggregations).
 
-These components work together to receive user credentials, verify or store them securely, manage sessions or tokens, and deliver protected data back to the frontend.
+**How They Work Together:**
+1.  A client request hits a Next.js API Route.
+2.  Better Auth middleware verifies the user’s token and role.
+3.  Business logic runs (e.g., checking class capacity).  
+4.  Drizzle ORM interacts with PostgreSQL to read or write records.
+5.  API responds with data or an error message, and the UI updates accordingly.
+
+---
 
 ## 3. Infrastructure and Deployment
-Infrastructure covers where and how we host the app, as well as how changes get delivered:
 
-- **Git & GitHub**
-  - Version control system (Git) and remote hosting (GitHub) keep track of all code changes and allow team collaboration.
-- **Vercel (or Netlify)**
-  - A popular hosting service optimized for Next.js, with one-click deployments and global content delivery.
-  - Automatically rebuilds and deploys the site whenever code is pushed to the main branch.
-- **GitHub Actions (CI/CD)**
-  - Automates tasks like linting (ESLint), formatting (Prettier), and running any tests you add.
-  - Ensures that only clean, tested code goes live.
+**Purpose:** Ensure reliable, scalable, and easy-to-maintain environments from development through production.
 
-Together, these tools provide a reliable, scalable setup where every code change is tested and deployed quickly, with minimal manual work.
+- **Docker**
+  - Containerizes the application for consistent environments across machines.
+  - Simplifies local development, testing, and on-premise deployments.
+- **Vercel**
+  - Deployment platform optimized for Next.js, offering automatic builds, global CDN, and seamless scaling.
+  - Supports serverless functions (for API Routes) and edge caching for static assets.
+- **Version Control: Git & GitHub**
+  - Manages source code history and enables collaboration through pull requests.
+- **CI/CD with GitHub Actions** (recommended)
+  - Automates testing, builds, and deployments on every push or pull request.
+  - Ensures code quality with linting, type checks, and test suites before merging.
+
+**Benefits:**
+- Predictable deployments and rollbacks.
+- High availability (targeting 99.9% uptime).
+- Rapid iteration via automated pipelines.
+
+---
 
 ## 4. Third-Party Integrations
-While this starter kit is minimal by design, it already includes or can easily add:
 
-- **bcrypt**
-  - For secure password hashing (included as an npm dependency).
-- **NextAuth.js** (optional)
-  - A full-featured authentication library supporting email/password, OAuth, and more.
-- **Sentry or LogRocket** (optional)
-  - For real-time error tracking and performance monitoring in production.
+**Purpose:** Extend functionality without reinventing common services.
 
-These integrations help extend the app’s capabilities without building every feature from scratch.
+- **Payment Gateways (Midtrans, Xendit)**
+  - Create payment intents, handle webhooks for transaction updates, process refunds.
+  - Ensures secure PCI-compliant payment flows.
+- **(Optional) Analytics & Monitoring**
+  - Tools like Google Analytics or Sentry can be added for usage tracking and error reporting.
+
+**How They Enhance the Project:**
+- Offload complex payment processing and compliance requirements.
+- Gain insights into user behavior and application health.
+
+---
 
 ## 5. Security and Performance Considerations
-We’ve baked in several measures to keep users safe and the app running smoothly:
 
-Security:
-- Passwords are never stored in plain text—bcrypt hashes them with a random salt.
-- API routes can implement CSRF protection and input validation to block malicious requests.
-- Session tokens or cookies are marked secure and HttpOnly to prevent theft via JavaScript.
+**Security Measures:**
+- **Better Auth & RBAC**
+  - Strict role checks on API Routes and page middleware to protect sensitive data and actions.
+- **Server-Side Validation**
+  - Validate all incoming data in API handlers (e.g., class IDs, payment tokens) to prevent injection attacks.
+- **Database Encryption & Backups**
+  - Use PostgreSQL’s built-in encryption features and regular backups for data protection.
+- **Secure Headers & HTTPS**
+  - Enforce SSL/TLS and set HTTP security headers via Next.js configuration or edge middleware.
 
-Performance:
-- Server-side rendering (SSR) and static site generation (SSG) in Next.js deliver pages faster.
-- Code splitting and lazy-loaded components ensure users only download what they need.
-- Global CSS and theme files are small and cached by the browser for quick repeat visits.
+**Performance Optimizations:**
+- **Next.js Caching Strategies**
+  - Use `getServerSideProps`, `getStaticProps`, and incremental static regeneration to balance freshness and speed.
+- **Image Optimization**
+  - Next.js Image component automatically resizes and serves images in modern formats.
+- **Database Indexing & Query Optimization**
+  - Add indexes on frequently queried columns (e.g., `user_id`, `class_date`).
+- **Load Testing**
+  - Use tools like k6 or Apache JMeter to simulate up to 10,000 concurrent users and identify bottlenecks.
+- **Code Splitting & Lazy Loading**
+  - Dynamically import heavy components to reduce initial bundle size.
 
-These strategies work together to give users a fast, secure experience every time.
+---
 
 ## 6. Conclusion and Overall Tech Stack Summary
-In building **codeguide-starter**, we chose technologies that:
 
-- Align with modern web standards (Next.js, React, TypeScript).
-- Provide a clear, file-based project structure for rapid onboarding.
-- Offer built-in support for server-side rendering, API routes, and static assets.
-- Emphasize security through password hashing, session management, and safe defaults.
-- Enable easy scaling and future enhancements via modular code and optional integrations.
+This tech stack combines modern JavaScript/TypeScript frameworks, a robust database layer, and containerized deployment to meet MonoGym’s goals:
 
-This stack strikes a balance between simplicity for newcomers and flexibility for experienced teams. It accelerates development of a secure authentication flow and a polished dashboard, while leaving room to plug in databases, test suites, and advanced features as the project grows.
+- **Scalability:** Next.js on Vercel with Docker supports auto-scaling to 10,000 concurrent users.
+- **Speed:** Server-side rendering and optimized assets deliver sub-2 second response times.
+- **Security:** Better Auth, RBAC, and best practices ensure data protection and compliance.
+- **Developer Experience:** TypeScript, Drizzle ORM, Tailwind CSS, and shadcn/ui accelerate feature development and reduce bugs.
+- **Extensibility:** Modular code structure and clear directory conventions allow seamless addition of new features (e.g., QR/RFID check-in, advanced reporting).
+
+By leveraging these carefully chosen technologies, the MonoGym application is well-positioned for rapid growth, high reliability, and an outstanding user experience that stands out in the fitness SaaS market.
