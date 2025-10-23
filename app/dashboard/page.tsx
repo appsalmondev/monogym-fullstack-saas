@@ -1,18 +1,54 @@
-import { ChartAreaInteractive } from "@//components/chart-area-interactive"
-import { DataTable } from "@//components/data-table"
-import { SectionCards } from "@//components/section-cards"
-import data from "@/app/dashboard/data.json"
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { Suspense } from "react";
 
-export default function Page() {
-  return (
-    <div className="@container/main flex flex-1 flex-col gap-2">
-      <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-        <SectionCards />
-        <div className="px-4 lg:px-6">
-          <ChartAreaInteractive />
+interface DashboardPageProps {
+    searchParams: {
+        gymId?: string;
+    };
+}
+
+export const metadata: Metadata = {
+    title: "Dashboard | MonoGym",
+    description: "Gym management dashboard with real-time analytics and insights",
+};
+
+async function DashboardContent({ gymId }: { gymId: string }) {
+    // Validate gymId exists and user has access
+    if (!gymId) {
+        notFound();
+    }
+
+    // In a real app, you would validate the gym exists and user has access
+    // This would be done with server-side validation
+
+    return <DashboardLayout gymId={gymId} />;
+}
+
+export default function DashboardPage({ searchParams }: DashboardPageProps) {
+    const gymId = searchParams.gymId;
+
+    if (!gymId) {
+        // Redirect to gym selection if no gym is specified
+        return (
+            <div className="container mx-auto py-10">
+                <div className="text-center space-y-4">
+                    <h1 className="text-2xl font-bold">Select a Gym</h1>
+                    <p className="text-muted-foreground">
+                        Please select a gym to view its dashboard.
+                    </p>
+                    {/* Add gym selection component here */}
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="container mx-auto py-10">
+            <Suspense fallback={<div>Loading dashboard...</div>}>
+                <DashboardContent gymId={gymId} />
+            </Suspense>
         </div>
-        <DataTable data={data} />
-      </div>
-    </div>
-  )
+    );
 }
